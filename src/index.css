@@ -110,3 +110,24 @@
   background: oklch(0.92 0.17 118);
   color: oklch(0.2 0.04 120);
 }
+
+@media print {
+  body.printing-share header,
+  body.printing-share footer,
+  body.printing-share .no-print {
+    display: none !important;
+  }
+
+  body.printing-share #paper-share {
+    margin: 0;
+    background: white !important;
+    color: #111 !important;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+
+  body.printing-share #paper-share img {
+    width: 160mm !important;
+    max-width: 160mm !important;
+  }
+}

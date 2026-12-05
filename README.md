@@ -30,6 +30,7 @@ The dev server is [http://127.0.0.1:47321](http://127.0.0.1:47321).
 2. **Seal a note.** Paste someone else's public link, write, and the app returns one long link. The message is inside the URL fragment. Copy it, or open a post on X with the intro already written. The link itself is too long for a post, so Share copies it for you to paste.
 3. **Open a note.** Anyone can check the signature. Only the matching identity can read the text. A verified message shows the sender's fingerprint. A bad signature is loud, and a damaged ciphertext does not open.
 4. **Export and import.** The identity file is JSON with no password. The app says so before you download it. Two people, or two identities on one machine, is export, replace, send, import, open.
+5. **Split a backup.** Three shares, any two restore the identity. The app encrypts the identity with a random AES-256-GCM key and splits that key, 2 of 3, with Shamir's secret sharing over GF(256). One share does not reveal the key. The labels are This device, Friend, and Paper. The paper share has a printable view.
 
 The short code (`SP-7K2M-…`) is a check, not a key. Compare the grid with the other person on a channel you already trust.
 
@@ -73,6 +74,8 @@ The landing page draws key and ciphertext sizes on a log scale next to RSA-2048,
 Keys are generated with the library's CSPRNG and stored only in `localStorage` under `shorproof.identity.v1`. Export writes `shorproof-identity.json`. Import reads that file, derives the public keys again, and checks the fingerprint stored in the file.
 
 The file has no password. Anyone who has it can read notes sealed to you and can sign as you. Do not email it, paste it into chat, or commit it.
+
+Split backup does not cut that JSON file into three pieces. It encrypts a compact form of the secret keys with a fresh AES-256-GCM key, then splits that 32-byte key into 3 shares with the `shamir-secret-sharing` package (Shamir over GF(256), audited by Cure53 and Zellic). Each share carries the ciphertext, one share of the key, a checksum, and the fingerprint. Any single share is independent of the key. Any 2 of the 3 rebuild it, and the app checks the fingerprint before loading the identity. The share is long, because the encrypted ML-KEM secret key is on it, so the QR code is dense. Copying the text is the reliable path. Printing is there for the paper share.
 
 ## Crack this
 
@@ -121,12 +124,13 @@ Connect the repository in the Vercel dashboard, or use the Vercel CLI from a mac
 npm test
 ```
 
-Vitest covers the two-identity round trip, a second seal of the same text, the wrong recipient, a flipped ciphertext byte, a flipped ML-KEM ciphertext byte, a flipped signature byte (plaintext still shown, signature flagged), empty and oversized messages, public and ciphertext links, identity export and import, a stable fingerprint, and the published challenge. The challenge test checks the signature and refuses the file if a private key or the claim sentence leaked into it.
+Vitest covers the two-identity round trip, a second seal of the same text, the wrong recipient, a flipped ciphertext byte, a flipped ML-KEM ciphertext byte, a flipped signature byte (plaintext still shown, signature flagged), empty and oversized messages, public and ciphertext links, identity export and import, a stable fingerprint, and the published challenge. The challenge test checks the signature and refuses the file if a private key or the claim sentence leaked into it. Share tests cover every pair of a 2-of-3 backup, a single share failing, and a tampered share failing its checksum or the fingerprint check.
 
 ## Honest limits
 
 - This is an unaudited hobby project. The noble libraries implement the primitives. The way this app wires them has not been reviewed.
 - `localStorage` is not a vault. A malicious script on this origin can read the keys. The export file is not encrypted. There is no recovery service.
+- A 2-of-3 backup splits the AES key that wraps the identity. One share does not reveal that key. Two shares restore the identity. That does not audit the rest of the app.
 - Deployed pages send a Content-Security-Policy, `nosniff`, `no-referrer`, and frame blocking. The dev server also refuses to serve `challenge-secret.json`.
 - The app will sign whatever public key you paste. The fingerprint is how you know it is the right person.
 - The signature is public and transferable. Anyone with the link can check who signed, and can forward that proof.

@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { lazy, Suspense, useState } from 'react'
 import { Fingerprint } from '@/components/Fingerprint.tsx'
 import { Button } from '@/components/ui/button.tsx'
 import {
@@ -24,6 +24,8 @@ import { publicBundleText } from '@/crypto/fingerprint.ts'
 import { ProtocolError, generateIdentity, publicLink, type SecretIdentity } from '@/crypto/protocol.ts'
 import { copyText, downloadText } from '@/lib/clipboard.ts'
 
+const BackupPanel = lazy(() => import('@/components/BackupPanel.tsx').then((mod) => ({ default: mod.BackupPanel })))
+
 export function IdentityCard({
   identity,
   storageError,
@@ -43,6 +45,8 @@ export function IdentityCard({
   const [exportOpen, setExportOpen] = useState(false)
   const [importOpen, setImportOpen] = useState(false)
   const [importText, setImportText] = useState('')
+  const [backup, setBackup] = useState<'split' | 'restore' | null>(null)
+  if (!identity && backup === 'split') setBackup(null)
 
   const origin = window.location.origin
   const link = identity ? publicLink(identity.public, origin) : ''
@@ -82,7 +86,8 @@ export function IdentityCard({
   }
 
   return (
-    <section className="rounded-2xl bg-card p-5 ring-1 ring-foreground/10">
+    <>
+    <section className="no-print rounded-2xl bg-card p-5 ring-1 ring-foreground/10">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <p className="font-mono text-[11px] tracking-[0.18em] text-primary">YOUR IDENTITY</p>
@@ -97,6 +102,12 @@ export function IdentityCard({
             </Button>
             <Button type="button" variant="outline" onClick={() => setImportOpen(true)}>
               Import
+            </Button>
+            <Button type="button" variant="outline" onClick={() => setBackup('split')}>
+              Split backup
+            </Button>
+            <Button type="button" variant="outline" onClick={() => setBackup('restore')}>
+              Restore
             </Button>
             <Button type="button" variant="destructive" onClick={() => setDeleteOpen(true)}>
               Delete
@@ -154,6 +165,9 @@ export function IdentityCard({
             </Button>
             <Button type="button" variant="outline" className="h-11" onClick={() => setImportOpen(true)}>
               Import an identity file
+            </Button>
+            <Button type="button" variant="outline" className="h-11" onClick={() => setBackup('restore')}>
+              Restore from shares
             </Button>
           </div>
           <p className="text-xs leading-relaxed text-muted-foreground">{IDENTITY_WARNING}</p>
@@ -252,6 +266,12 @@ export function IdentityCard({
         </DialogContent>
       </Dialog>
     </section>
+    {backup ? (
+      <Suspense fallback={<p className="text-sm text-muted-foreground">Loading backup…</p>}>
+        <BackupPanel mode={backup} identity={identity} onSave={onSave} onClose={() => setBackup(null)} />
+      </Suspense>
+    ) : null}
+    </>
   )
 }
 

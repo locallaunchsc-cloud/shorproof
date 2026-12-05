@@ -55,7 +55,7 @@ export function SiteFooter() {
   return (
     <footer className="border-t border-white/10">
       <div className="mx-auto flex max-w-6xl flex-col gap-2 px-4 py-8 text-sm text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
-        <p>ShorProof. Keys stay in this browser unless you export them.</p>
+        <p>ShorProof. Keys stay in this browser unless you export them or split a backup.</p>
         <p>MIT license. Unaudited hobby project.</p>
       </div>
     </footer>

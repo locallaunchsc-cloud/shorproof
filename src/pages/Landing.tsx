@@ -175,7 +175,7 @@ export function Landing() {
             />
             <Caveat
               title="Keys sit in the browser"
-              body="localStorage is not an encrypted vault. A malicious script on this origin could read the keys. The export file has no password. Keep it offline, the way you would keep a wallet seed."
+              body="localStorage is not an encrypted vault. A malicious script on this origin could read the keys. The export file has no password. Split backup makes 3 shares of an AES key wrapped around the identity: any one share reveals nothing about that key, and any 2 restore it. Keep exports and shares offline."
             />
             <Caveat
               title="Fingerprints are the introduction"

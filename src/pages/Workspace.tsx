@@ -145,7 +145,7 @@ export function Workspace() {
     <div className="mx-auto flex max-w-6xl flex-col gap-6 px-4 py-8">
       <IdentityCard identity={identity} storageError={storageError} onSave={storeIdentity} onClear={remove} />
 
-      <Tabs value={tab} onValueChange={setTab}>
+      <Tabs value={tab} onValueChange={setTab} className="no-print">
         <TabsList className="h-12!">
           <TabsTrigger value="send" className="px-5">
             Seal
