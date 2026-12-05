@@ -55,7 +55,7 @@ class AppBoundary extends Component<{ children: ReactNode }, BoundaryState> {
     if (this.state.error) {
       return (
         <div className="mx-auto max-w-lg px-4 py-16">
-          <h1 className="font-serif text-4xl tracking-tight">This page hit an error.</h1>
+          <h1 className="text-4xl font-medium tracking-tight">This page hit an error.</h1>
           <p className="mt-3 text-sm text-muted-foreground">{this.state.error.message}</p>
         </div>
       )

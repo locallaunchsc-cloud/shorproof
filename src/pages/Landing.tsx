@@ -36,22 +36,20 @@ export function Landing() {
 
   return (
     <div>
-      <section className="mx-auto grid max-w-6xl items-center gap-12 px-4 pt-14 pb-16 lg:grid-cols-[1.15fr_0.85fr] lg:pt-20">
+      <section className="mx-auto grid max-w-5xl items-center gap-16 px-5 pt-20 pb-24 lg:grid-cols-[1.15fr_0.85fr] lg:pt-28">
         <div>
           <p className="font-mono text-[11px] tracking-[0.22em] text-primary">FIPS 203 · FIPS 205 · IN THIS BROWSER</p>
-          <h1 className="mt-4 max-w-xl font-serif text-5xl leading-[0.92] tracking-tight text-balance sm:text-7xl">
-            Messages designed to resist <em className="text-primary italic">quantum attacks</em>.
+          <h1 className="mt-5 max-w-xl text-5xl leading-[1.02] font-medium tracking-tight text-balance sm:text-7xl">
+            Messages designed to resist <em className="font-serif text-primary italic">quantum attacks</em>.
           </h1>
-          <p className="mt-6 max-w-xl text-base leading-relaxed text-muted-foreground sm:text-lg">
-            Built on the new NIST post-quantum standards. Shor's algorithm will break the RSA and elliptic-curve
-            locks on today's mail. ShorProof seals a note with ML-KEM-768 and SLH-DSA, adds a classical X25519 lock,
-            and puts the ciphertext in a link. No account. No server.
+          <p className="mt-6 max-w-md text-base leading-relaxed text-muted-foreground sm:text-lg">
+            NIST post-quantum standards, sealed in this browser. The ciphertext is the link. No account. No server.
           </p>
           <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-            <Button className="h-12 px-5 text-base" asChild>
+            <Button className="h-12 px-6 text-base" asChild>
               <Link to="/app">Create an identity</Link>
             </Button>
-            <Button variant="outline" className="h-12 px-5 text-base" asChild>
+            <Button variant="outline" className="h-12 px-6 text-base" asChild>
               <Link to="/crack">Crack the challenge</Link>
             </Button>
           </div>
@@ -67,14 +65,14 @@ export function Landing() {
           </ul>
         </div>
 
-        <aside className="rounded-3xl bg-card p-5 ring-1 ring-foreground/10 sm:p-6">
+        <aside className="rounded-2xl border border-white/10 bg-white/[0.03] p-6 shadow-[0_24px_80px_-36px_rgba(0,0,0,0.8)] sm:p-8">
           <div className="flex items-center justify-between font-mono text-[11px] tracking-[0.16em] text-muted-foreground">
             <span>INCOMING</span>
             <span>EXAMPLE</span>
           </div>
-          <div className="mt-4 rounded-2xl border border-emerald-300/30 bg-emerald-300/10 p-4">
-            <p className="font-mono text-[11px] tracking-[0.18em] text-emerald-200">SIGNATURE VERIFIED</p>
-            <p className="mt-2 text-sm text-foreground">Sent by</p>
+          <div className="mt-5 rounded-2xl border border-white/10 p-4">
+            <p className="text-[11px] tracking-[0.22em] text-primary">VERIFIED</p>
+            <p className="mt-2 text-sm text-muted-foreground">Sent by</p>
             <div className="mt-3">
               <FingerprintFace face={EXAMPLE_FACE} size="sm" />
             </div>
@@ -82,72 +80,54 @@ export function Landing() {
           <blockquote className="mt-5 font-serif text-3xl leading-tight tracking-tight sm:text-4xl">
             The old radio tower. Come alone. Bring the fingerprint.
           </blockquote>
-          <p className="mt-4 text-xs leading-relaxed text-muted-foreground">
-            A picture of the receive screen. The grid above is an illustration, not a live key.
-          </p>
+          <p className="mt-5 text-xs text-muted-foreground">An illustration. Not a live key.</p>
         </aside>
       </section>
 
       <section id="how" className="scroll-mt-20 border-t border-white/10">
-        <div className="mx-auto grid max-w-6xl gap-10 px-4 py-16 lg:grid-cols-[0.9fr_1.1fr]">
+        <div className="mx-auto grid max-w-5xl gap-12 px-5 py-24 lg:grid-cols-[0.9fr_1.1fr]">
           <div>
             <p className="font-mono text-[11px] tracking-[0.18em] text-primary">HARVEST NOW, DECRYPT LATER</p>
-            <h2 className="mt-3 font-serif text-4xl tracking-tight sm:text-5xl">Save the ciphertext. Wait for the machine.</h2>
+            <h2 className="mt-4 text-4xl font-medium tracking-tight sm:text-5xl">Save the ciphertext. Wait for the machine.</h2>
           </div>
-          <div className="flex flex-col gap-4 text-base leading-relaxed text-muted-foreground">
-            <p>
-              A patient adversary can record encrypted traffic today and store it. When a cryptographically relevant
-              quantum computer exists, Shor's algorithm recovers the private keys behind RSA and elliptic curves, and
-              those old recordings open.
-            </p>
-            <p>
-              Post-quantum locks are designed to resist that kind of attack, so a recording made today is not automatically
-              readable later. ShorProof encapsulates each
-              note with ML-KEM-768, FIPS 203, and signs it with SLH-DSA, FIPS 205. The name is a nod to Peter Shor. The
-              math is the math NIST already standardized.
-            </p>
-          </div>
+          <p className="text-base leading-relaxed text-muted-foreground">
+            Someone can record ciphertext today and wait. Shor's algorithm will open RSA and elliptic-curve recordings.
+            ML-KEM-768 and SLH-DSA are designed so a recording made today is not automatically readable later.
+          </p>
         </div>
       </section>
 
       <section className="border-t border-white/10">
-        <div className="mx-auto max-w-6xl px-4 py-16">
-          <div className="grid gap-8 lg:grid-cols-3">
-            <Step n="01" title="Make a key" body="One click generates the three keypairs. They stay in localStorage on this device. You get a link and a color grid." />
-            <Step n="02" title="Seal a note" body="Paste their public link and write. ShorProof encrypts the note and signs the ciphertext. You get one long link." />
-            <Step n="03" title="They open it" body="Their private key unwraps the text. A badge names the sender by fingerprint, or it fails loudly." />
+        <div className="mx-auto max-w-5xl px-5 py-24">
+          <div className="grid gap-12 lg:grid-cols-3">
+            <Step n="01" title="Make a key" body="Three keypairs. They stay on this device." />
+            <Step n="02" title="Seal a note" body="Paste their link. You get one sealed link back." />
+            <Step n="03" title="They open it" body="Their key reads it. The grid names the sender." />
           </div>
         </div>
       </section>
 
       <section id="sizes" className="scroll-mt-20 border-t border-white/10">
-        <div className="mx-auto max-w-6xl px-4 py-16">
-          <div className="max-w-2xl">
+        <div className="mx-auto max-w-5xl px-5 py-24">
+          <div className="max-w-xl">
             <p className="font-mono text-[11px] tracking-[0.18em] text-primary">SIZE</p>
-            <h2 className="mt-3 font-serif text-4xl tracking-tight sm:text-5xl">The locks, on a log scale.</h2>
-            <p className="mt-4 text-muted-foreground">
-              Bars are logarithmic, so the small keys stay visible next to a 17,088-byte signature. SLH-DSA public keys
-              are tiny. The signature is the bulky part. RSA and elliptic curves are smaller, and Shor's algorithm
-              breaks them.
-            </p>
+            <h2 className="mt-4 text-4xl font-medium tracking-tight sm:text-5xl">The locks, on a log scale.</h2>
+            <p className="mt-4 text-muted-foreground">The signature is the bulky part. Shor's algorithm breaks the smaller classical keys.</p>
           </div>
-          <div className="mt-8 rounded-2xl bg-card p-5 ring-1 ring-foreground/10 sm:p-6">
+          <div className="mt-12 rounded-2xl border border-white/10 p-6 sm:p-8">
             <SizeChart />
           </div>
         </div>
       </section>
 
       <section className="border-t border-white/10">
-        <div className="mx-auto grid max-w-6xl gap-10 px-4 py-16 lg:grid-cols-2">
+        <div className="mx-auto grid max-w-5xl gap-12 px-5 py-24 lg:grid-cols-2">
           <div>
             <p className="font-mono text-[11px] tracking-[0.18em] text-primary">HYBRID ON PURPOSE</p>
-            <h2 className="mt-3 font-serif text-4xl tracking-tight sm:text-5xl">Two shared secrets. One AES key.</h2>
+            <h2 className="mt-4 text-4xl font-medium tracking-tight sm:text-5xl">Two shared secrets. One AES key.</h2>
             <p className="mt-4 leading-relaxed text-muted-foreground">
-              ML-KEM-768 produces a shared secret. An ephemeral X25519 exchange produces another. HKDF-SHA256 mixes
-              both into the AES-256-GCM key that hides the note. The design goal is that learning only one of those
-              secrets is not enough to recover the message, assuming HKDF behaves as a PRF and the other secret stays
-              unguessable. X25519 is included so a surprise in ML-KEM is not the only line of defense. A quantum attack
-              on X25519 would still leave ML-KEM in place.
+              HKDF mixes an ML-KEM secret and an X25519 secret. Learning only one is not enough for the AES key, if the
+              other stays unguessable. X25519 is there so a surprise in ML-KEM is not the only line.
             </p>
           </div>
           <ol className="flex flex-col gap-3 font-mono text-sm">
@@ -161,33 +141,33 @@ export function Landing() {
       </section>
 
       <section id="limits" className="scroll-mt-20 border-t border-white/10">
-        <div className="mx-auto max-w-6xl px-4 py-16">
+        <div className="mx-auto max-w-5xl px-5 py-24">
           <p className="font-mono text-[11px] tracking-[0.18em] text-primary">BEFORE YOU TRUST IT</p>
-          <h2 className="mt-3 max-w-2xl font-serif text-4xl tracking-tight sm:text-5xl">Honest limits.</h2>
-          <div className="mt-8 grid gap-4 md:grid-cols-2">
+          <h2 className="mt-4 max-w-2xl text-4xl font-medium tracking-tight sm:text-5xl">Honest limits.</h2>
+          <div className="mt-12 divide-y divide-white/10 border-y border-white/10">
             <Caveat
               title="NIST standards, not a new cipher"
-              body="ML-KEM-768 is FIPS 203. SLH-DSA is FIPS 205. AES-256-GCM is SP 800-38D. HKDF is RFC 5869. X25519 is RFC 7748. The primitives come from the noble libraries. This app only wires them together."
+              body="The primitives are NIST and RFC standards from the noble libraries. This app only wires them."
             />
             <Caveat
               title="Unaudited hobby project"
-              body="The composition has not been audited. Do not put something here that you cannot afford to lose. There is no recovery service and no account."
+              body="The composition has not been audited. There is no recovery service."
             />
             <Caveat
               title="Keys sit in the browser"
-              body="localStorage is not an encrypted vault. A malicious script on this origin could read the keys. The export file has no password. Split backup makes 3 shares of an AES key wrapped around the identity: any one share reveals nothing about that key, and any 2 restore it. Keep exports and shares offline."
+              body="localStorage is not a vault. A 2-of-3 backup splits an AES key: one share reveals nothing, any two restore it."
             />
             <Caveat
               title="Fingerprints are the introduction"
-              body="Compare the color grid with the other person on a channel you already trust. ShorProof will sign whatever public key you paste. It cannot know you pasted the right one."
+              body="Compare the grid on a channel you already trust. The app will sign whatever key you paste."
             />
             <Caveat
               title="Signatures travel with the link"
-              body="Anyone who has the link can check who signed it, and can forward that proof. SLH-DSA here is not a deniable signature. The recipient's private key, stolen later, still opens old notes. The sender's signing key does not."
+              body="Anyone with the link can check who signed, and can forward that proof."
             />
             <Caveat
               title="The links are long"
-              body="SLH-DSA-SHA2-128f signatures are 17,088 bytes, so a sealed link is tens of kilobytes. The smaller 128s parameter set signs much more slowly in pure JavaScript, so this app uses the fast set. Copy the link. A post on X will not fit it."
+              body="Signatures are 17,088 bytes, so links are long. Copy them. A post will not hold one."
             />
           </div>
         </div>
@@ -198,9 +178,9 @@ export function Landing() {
 
 function Step({ n, title, body }: { n: string; title: string; body: string }) {
   return (
-    <article className="rounded-2xl bg-card p-5 ring-1 ring-foreground/10">
+    <article>
       <p className="font-mono text-xs text-primary">{n}</p>
-      <h3 className="mt-3 font-serif text-3xl tracking-tight">{title}</h3>
+      <h3 className="mt-3 text-2xl font-medium tracking-tight">{title}</h3>
       <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{body}</p>
     </article>
   )
@@ -208,10 +188,8 @@ function Step({ n, title, body }: { n: string; title: string; body: string }) {
 
 function Flow({ step, text }: { step: string; text: string }) {
   return (
-    <li className="flex items-center gap-3 rounded-xl bg-card px-4 py-3 ring-1 ring-foreground/10">
-      <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-primary text-xs text-primary-foreground">
-        {step}
-      </span>
+    <li className="flex items-center gap-4 border-b border-white/10 py-3 font-mono text-sm last:border-0">
+      <span className="text-primary">{step}</span>
       <span>{text}</span>
     </li>
   )
@@ -219,9 +197,9 @@ function Flow({ step, text }: { step: string; text: string }) {
 
 function Caveat({ title, body }: { title: string; body: string }) {
   return (
-    <article className="rounded-2xl border border-white/10 p-5">
-      <h3 className="font-serif text-2xl tracking-tight">{title}</h3>
-      <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{body}</p>
+    <article className="grid gap-2 py-6 sm:grid-cols-[16rem_1fr] sm:gap-8">
+      <h3 className="text-lg font-medium tracking-tight">{title}</h3>
+      <p className="text-sm leading-relaxed text-muted-foreground">{body}</p>
     </article>
   )
 }

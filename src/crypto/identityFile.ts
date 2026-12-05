@@ -3,7 +3,7 @@ import { visualFingerprint } from './fingerprint.ts'
 import { identityFromSecrets, ProtocolError, type SecretIdentity } from './protocol.ts'
 
 export const IDENTITY_WARNING =
-  'SECRET. Anyone with this file can read messages sealed to you and can sign as you. It has no password. Do not email it, paste it in chat, or commit it.'
+  'SECRET. Anyone with this file can read your notes and sign as you. No password.'
 
 type IdentityFile = {
   shorproof: 'identity'

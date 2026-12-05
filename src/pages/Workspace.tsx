@@ -8,10 +8,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs.t
 import { Textarea } from '@/components/ui/textarea.tsx'
 import { visualFingerprint, visualFromDigest } from '@/crypto/fingerprint.ts'
 import {
-  KEM_CIPHERTEXT_BYTES,
-  OFFSETS,
   ProtocolError,
-  SIGNATURE_BYTES,
   inspect,
   messageLink,
   open,
@@ -141,128 +138,154 @@ export function Workspace() {
     if (readInput.trim()) setReadState(readSealed(readInput, next))
   }
 
+  const sealStep = busy ? 1 : sealedLink ? 2 : 0
+  const openStep = readState.status === 'sealed' ? 1 : 0
+  const showFlow = Boolean(identity) || tab === 'read'
+
   return (
-    <div className="mx-auto flex max-w-6xl flex-col gap-6 px-4 py-8">
-      <IdentityCard identity={identity} storageError={storageError} onSave={storeIdentity} onClear={remove} />
+    <div className="mx-auto flex max-w-2xl flex-col px-5 pt-14 pb-28">
+      <IdentityCard
+        identity={identity}
+        storageError={storageError}
+        onSave={storeIdentity}
+        onClear={remove}
+        compact={tab === 'read' && readState.status === 'sealed'}
+      />
 
-      <Tabs value={tab} onValueChange={setTab} className="no-print">
-        <TabsList className="h-12!">
-          <TabsTrigger value="send" className="px-5">
-            Seal
-          </TabsTrigger>
-          <TabsTrigger value="read" className="px-5">
-            Open
-          </TabsTrigger>
-        </TabsList>
+      {showFlow ? (
+        <Tabs value={tab} onValueChange={setTab} className="no-print mt-14">
+          <TabsList className="mx-auto h-11! rounded-full bg-white/5 p-1">
+            <TabsTrigger value="send" className="rounded-full px-5 data-active:bg-white/10">
+              Seal
+            </TabsTrigger>
+            <TabsTrigger value="read" className="rounded-full px-5 data-active:bg-white/10">
+              Open
+            </TabsTrigger>
+          </TabsList>
 
-        <TabsContent value="send" className="mt-4">
-          <section className="rounded-2xl bg-card p-5 ring-1 ring-foreground/10">
-            <h2 className="font-serif text-3xl tracking-tight">Seal a note</h2>
-            <p className="mt-2 max-w-2xl text-sm text-muted-foreground">
-              Paste their public link. ShorProof encapsulates to their ML-KEM-768 and X25519 keys, encrypts with
-              AES-256-GCM, and signs with your SLH-DSA key. Both shared secrets go into HKDF.
-            </p>
-            <div className="mt-5 flex flex-col gap-4">
-              <div className="flex flex-col gap-1.5">
-                <Label htmlFor="recipient">Their public link or key blob</Label>
-                <Textarea
-                  id="recipient"
-                  value={recipientInput}
-                  onChange={(event) => setRecipientInput(event.target.value)}
-                  placeholder="https://…/#id."
-                  className="field-sizing-fixed min-h-24 font-mono text-xs"
-                  spellCheck={false}
-                />
-              </div>
-              {recipient.identity ? (
-                <div className="rounded-xl border border-white/10 p-4">
-                  <p className="text-sm text-muted-foreground">Sealing for this fingerprint. Compare the grid first.</p>
-                  <div className="mt-3">
-                    <Fingerprint identity={recipient.identity} size="sm" />
-                  </div>
-                </div>
-              ) : recipient.error ? (
-                <p role="alert" className="text-sm text-destructive">
-                  {recipient.error}
-                </p>
-              ) : null}
-              <div className="flex flex-col gap-1.5">
-                <Label htmlFor="message">Message</Label>
-                <Textarea
-                  id="message"
-                  value={message}
-                  onChange={(event) => setMessage(event.target.value)}
-                  placeholder="Meet at the old radio tower."
-                  className="field-sizing-fixed min-h-36 text-base"
-                  maxLength={8000}
-                />
-              </div>
-              {sealError ? (
-                <p role="alert" className="text-sm text-destructive">
-                  {sealError}
-                </p>
-              ) : null}
-              <Button type="button" className="h-11 w-full sm:w-fit" disabled={busy} onClick={() => void sealNote()}>
-                {busy ? 'Sealing and signing…' : 'Seal message'}
-              </Button>
-            </div>
-
+          <TabsContent value="send" className="step-in mt-10">
+            <Steps steps={['Compose', 'Lock', 'Share']} current={sealStep} />
             {sealedLink ? (
-              <div className="mt-6 rounded-2xl border border-primary/30 bg-primary/5 p-4">
-                <p className="font-mono text-[11px] tracking-[0.18em] text-primary">SEALED LINK</p>
-                <p className="mt-2 text-sm text-muted-foreground">
-                  {sealedLink.length.toLocaleString('en-US')} characters. Signature {SIGNATURE_BYTES.toLocaleString('en-US')}{' '}
-                  bytes, ML-KEM ciphertext {KEM_CIPHERTEXT_BYTES.toLocaleString('en-US')} bytes, encrypted body starts
-                  at byte {OFFSETS.ciphertext.toLocaleString('en-US')}. The link is the ciphertext. It does not touch a
-                  server.
-                </p>
-                <Textarea readOnly value={sealedLink} className="mt-3 field-sizing-fixed min-h-28 font-mono text-xs" />
-                <div className="mt-3 flex flex-col gap-2 sm:flex-row">
-                  <Button type="button" onClick={() => void copyLink()}>
+              <div className="mt-8">
+                <h2 className="text-4xl font-medium tracking-tight">Link ready.</h2>
+                <p className="mt-2 text-sm text-muted-foreground">The ciphertext is the link. It never touches a server.</p>
+                <Textarea readOnly value={sealedLink} className="mt-6 field-sizing-fixed min-h-28 rounded-2xl font-mono text-xs" />
+                <div className="mt-4 flex flex-col gap-2 sm:flex-row">
+                  <Button type="button" className="h-11 px-5" onClick={() => void copyLink()}>
                     {copied ? 'Copied' : 'Copy link'}
                   </Button>
-                  <Button type="button" variant="outline" onClick={share}>
+                  <Button type="button" variant="outline" className="h-11 px-5" onClick={share}>
                     Share to X
                   </Button>
                 </div>
                 {sealedNote ? <p className="mt-3 text-sm text-muted-foreground">{sealedNote}</p> : null}
                 <p className="mt-3 text-xs text-muted-foreground">
-                  X cannot hold a link this long. Share opens a post with the intro, and the link is copied so you can
-                  paste it.
+                  {sealedLink.length.toLocaleString('en-US')} characters. A post will not hold it, so Share copies the link.
                 </p>
+                <Button type="button" variant="ghost" className="mt-4 px-0" onClick={() => setSealedLink(null)}>
+                  Edit note
+                </Button>
               </div>
-            ) : null}
-          </section>
-        </TabsContent>
+            ) : (
+              <div className="mt-8">
+                <h2 className="text-4xl font-medium tracking-tight">Seal a note.</h2>
+                <p className="mt-2 text-sm text-muted-foreground">Paste their public link.</p>
+                <div className="mt-8 flex flex-col gap-5">
+                  <div className="flex flex-col gap-2">
+                    <Label htmlFor="recipient">To</Label>
+                    <Textarea
+                      id="recipient"
+                      value={recipientInput}
+                      onChange={(event) => setRecipientInput(event.target.value)}
+                      placeholder="https://…/#id."
+                      className="field-sizing-fixed min-h-24 rounded-2xl font-mono text-xs"
+                      spellCheck={false}
+                    />
+                  </div>
+                  {recipient.identity ? (
+                    <div>
+                      <p className="text-sm text-muted-foreground">Compare this grid first.</p>
+                      <div className="mt-3">
+                        <Fingerprint identity={recipient.identity} size="sm" />
+                      </div>
+                    </div>
+                  ) : recipient.error ? (
+                    <p role="alert" className="text-sm text-destructive">
+                      {recipient.error}
+                    </p>
+                  ) : null}
+                  <div className="flex flex-col gap-2">
+                    <Label htmlFor="message">Note</Label>
+                    <Textarea
+                      id="message"
+                      value={message}
+                      onChange={(event) => setMessage(event.target.value)}
+                      placeholder="Meet at the old radio tower."
+                      className="field-sizing-fixed min-h-32 rounded-2xl text-base"
+                      maxLength={8000}
+                    />
+                  </div>
+                  {sealError ? (
+                    <p role="alert" className="text-sm text-destructive">
+                      {sealError}
+                    </p>
+                  ) : null}
+                  <Button type="button" className="h-12 w-full text-base sm:w-fit" disabled={busy} onClick={() => void sealNote()}>
+                    {busy ? 'Locking…' : 'Seal message'}
+                  </Button>
+                </div>
+              </div>
+            )}
+          </TabsContent>
 
-        <TabsContent value="read" className="mt-4">
-          <section className="rounded-2xl bg-card p-5 ring-1 ring-foreground/10">
-            <h2 className="font-serif text-3xl tracking-tight">Open a note</h2>
-            <p className="mt-2 max-w-2xl text-sm text-muted-foreground">
-              Paste a sealed link. The signature can be checked by anyone. Only the matching identity can read the
-              text.
-            </p>
-            <div className="mt-5 flex flex-col gap-4">
-              <div className="flex flex-col gap-1.5">
-                <Label htmlFor="sealed">Sealed link</Label>
-                <Textarea
-                  id="sealed"
-                  value={readInput}
-                  onChange={(event) => setReadInput(event.target.value)}
-                  placeholder="https://…/#m."
-                  className="field-sizing-fixed min-h-24 font-mono text-xs"
-                  spellCheck={false}
-                />
+          <TabsContent value="read" className="step-in mt-10">
+            <Steps steps={['Open', 'Verified']} current={openStep} />
+            <div className="mt-8">
+              {readState.status === 'sealed' ? (
+                <ReadResult state={readState} />
+              ) : (
+                <>
+                  <h2 className="text-4xl font-medium tracking-tight">Open a note.</h2>
+                  <p className="mt-2 text-sm text-muted-foreground">Anyone can check the signature.</p>
+                </>
+              )}
+              <div className="mt-8 flex flex-col gap-4">
+                <div className="flex flex-col gap-2">
+                  <Label htmlFor="sealed">Link</Label>
+                  <Textarea
+                    id="sealed"
+                    value={readInput}
+                    onChange={(event) => setReadInput(event.target.value)}
+                    placeholder="https://…/#m."
+                    className="field-sizing-fixed min-h-24 rounded-2xl font-mono text-xs"
+                    spellCheck={false}
+                  />
+                </div>
+                <Button type="button" className="h-12 w-full text-base sm:w-fit" onClick={() => openPasted()}>
+                  Open message
+                </Button>
+                {readState.status !== 'sealed' ? <ReadResult state={readState} /> : null}
               </div>
-              <Button type="button" className="h-11 w-full sm:w-fit" onClick={() => openPasted()}>
-                Open message
-              </Button>
-              <ReadResult state={readState} />
             </div>
-          </section>
-        </TabsContent>
-      </Tabs>
+          </TabsContent>
+        </Tabs>
+      ) : null}
     </div>
+  )
+}
+
+function Steps({ steps, current }: { steps: string[]; current: number }) {
+  return (
+    <ol className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs tracking-wide text-muted-foreground">
+      {steps.map((label, index) => (
+        <li key={label} className="flex items-center gap-3">
+          {index > 0 ? <span className="h-px w-5 bg-white/20" aria-hidden="true" /> : null}
+          <span className={index === current ? 'text-foreground' : undefined}>
+            <span className={index <= current ? 'text-primary' : undefined}>{index + 1}</span> {label}
+          </span>
+        </li>
+      ))}
+    </ol>
   )
 }
 
@@ -279,42 +302,27 @@ function ReadResult({ state }: { state: ReadState }) {
   const recipientFace = visualFromDigest(state.inspection.recipientFingerprint)
   const verified = state.inspection.signatureValid
   return (
-    <div className="flex flex-col gap-4">
-      <div
-        role={verified ? undefined : 'alert'}
-        className={
-          verified
-            ? 'rounded-2xl border border-emerald-300/30 bg-emerald-300/10 p-4'
-            : 'rounded-2xl border border-destructive/40 bg-destructive/10 p-4'
-        }
-      >
-        <p className={`font-mono text-[11px] tracking-[0.18em] ${verified ? 'text-emerald-200' : 'text-red-200'}`}>
-          {verified ? 'SIGNATURE VERIFIED' : 'SIGNATURE FAILED'}
+    <div className="flex flex-col gap-6">
+      <div role={verified ? undefined : 'alert'}>
+        <p className={`text-[11px] tracking-[0.22em] ${verified ? 'text-primary' : 'text-destructive'}`}>
+          {verified ? 'VERIFIED' : 'NOT VERIFIED'}
         </p>
-        <p className="mt-2 text-sm">
-          {verified
-            ? 'Sent by this fingerprint. Compare it with the person you expected.'
-            : 'Do not trust this message. The signature does not match the sender key inside the link.'}
-        </p>
-        <div className="mt-3">
-          <FingerprintFace face={senderFace} size="sm" />
+        {state.opened ? (
+          <article className="mt-4">
+            {!state.opened.signatureValid ? (
+              <p className="mb-2 text-sm text-destructive">The text decrypted, and the signature still failed.</p>
+            ) : null}
+            <MessageText text={state.opened.plaintext} />
+          </article>
+        ) : null}
+        <h2 className="mt-8 text-3xl font-medium tracking-tight">
+          {verified ? 'Signed by this fingerprint.' : 'Do not trust this note.'}
+        </h2>
+        <p className="mt-2 text-sm text-muted-foreground">Sealed for {recipientFace.code}.</p>
+        <div className="mt-5">
+          <FingerprintFace face={senderFace} />
         </div>
       </div>
-      <div className="rounded-xl border border-white/10 p-4">
-        <p className="text-xs text-muted-foreground">Sealed for</p>
-        <p className="mt-1 font-mono text-sm">{recipientFace.code}</p>
-      </div>
-      {state.opened ? (
-        <article className="rounded-2xl bg-background/60 p-5 ring-1 ring-foreground/10">
-          {!state.opened.signatureValid ? (
-            <p className="mb-3 text-sm text-destructive">
-              The text below decrypted, and the signature still failed. Treat the words as unauthenticated.
-            </p>
-          ) : null}
-          <p className="font-mono text-[11px] tracking-[0.18em] text-muted-foreground">PLAINTEXT</p>
-          <MessageText text={state.opened.plaintext} />
-        </article>
-      ) : null}
       {state.openError ? (
         <p role="alert" className="text-sm text-destructive">
           {state.openError}

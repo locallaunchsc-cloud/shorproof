@@ -25,7 +25,7 @@ import { ProtocolError, type SecretIdentity } from '@/crypto/protocol.ts'
 import { copyText } from '@/lib/clipboard.ts'
 
 const SPLIT_COPY =
-  'This encrypts your identity with a random AES-256-GCM key and splits that key into 3 shares. Any single share reveals nothing about the key. That is information-theoretic: until a second share is present, the key is independent of the one you hold. You need any 2 of these 3. The encrypted identity is stored on each share, so the QR code is dense. Copying the text is the reliable way to keep a share. This splits the backup key. It does not change the limits of the rest of ShorProof.'
+  'Any one share reveals nothing about the key. Any 2 of 3 restore it.'
 
 export function BackupPanel({
   mode,
@@ -91,11 +91,11 @@ function SplitBackup({ identity, onClose }: { identity: SecretIdentity; onClose:
   const others = shares?.filter((share) => share.id !== 3) ?? []
 
   return (
-    <section id="split-backup" className="scroll-mt-20 rounded-2xl bg-card p-5 ring-1 ring-foreground/10" aria-labelledby="split-backup-title">
+    <section id="split-backup" className="scroll-mt-20 border-t border-white/10 pt-12" aria-labelledby="split-backup-title">
       <div className="no-print flex flex-wrap items-start justify-between gap-3">
         <div>
           <p className="font-mono text-[11px] tracking-[0.18em] text-primary">2 OF 3</p>
-          <h2 id="split-backup-title" className="mt-1 font-serif text-3xl tracking-tight">
+          <h2 id="split-backup-title" className="mt-2 text-4xl font-medium tracking-tight">
             Split backup
           </h2>
         </div>
@@ -111,7 +111,7 @@ function SplitBackup({ identity, onClose }: { identity: SecretIdentity; onClose:
       ) : null}
       {!shares && !error ? <p className="no-print mt-4 text-sm text-muted-foreground">Splitting the backup key…</p> : null}
       {others.length > 0 ? (
-        <div className="no-print mt-5 grid gap-4 lg:grid-cols-2">
+        <div className="no-print mt-10 flex flex-col gap-10">
           {others.map((share) => (
             <ShareCard key={share.id} share={share} copied={copied === share.id} onCopy={() => void copyShare(share)} />
           ))}
@@ -132,8 +132,8 @@ function ShareCard({
   onCopy: () => void
 }) {
   return (
-    <article className="rounded-2xl border border-white/10 p-4">
-      <h3 className="font-serif text-2xl tracking-tight">{share.label}</h3>
+    <article className="border-t border-white/10 pt-8">
+      <h3 className="text-2xl font-medium tracking-tight">{share.label}</h3>
       <p className="mt-1 text-sm text-muted-foreground">{share.hint}</p>
       <ShareBody share={share} copied={copied} onCopy={onCopy} qrClass="h-auto w-full max-w-72 bg-white p-2" />
     </article>
@@ -152,10 +152,9 @@ function PaperShare({
   return (
     <article id="paper-share" className="mt-4 rounded-2xl bg-white p-5 text-neutral-900">
       <p className="font-mono text-[11px] tracking-[0.18em] text-neutral-600">PRINTABLE VIEW</p>
-      <h3 className="mt-1 font-serif text-3xl tracking-tight">{share.label}</h3>
+      <h3 className="mt-2 text-4xl font-medium tracking-tight">{share.label}</h3>
       <p className="mt-2 max-w-2xl text-sm leading-relaxed text-neutral-700">
-        Any one share reveals nothing about the AES key. Restore this identity with this paper share and either of the
-        other two. The ciphertext printed here stays unreadable without that second share.
+        Any one share reveals nothing about the key. Restore with either of the other two.
       </p>
       <ShareBody share={share} copied={copied} onCopy={onCopy} qrClass="h-auto w-full max-w-md bg-white p-2" light />
       <div className="no-print mt-4">
@@ -304,11 +303,11 @@ function RestoreBackup({
   }
 
   return (
-    <section id="restore-shares" className="no-print scroll-mt-20 rounded-2xl bg-card p-5 ring-1 ring-foreground/10" aria-labelledby="restore-shares-title">
+    <section id="restore-shares" className="no-print scroll-mt-20 border-t border-white/10 pt-12" aria-labelledby="restore-shares-title">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <p className="font-mono text-[11px] tracking-[0.18em] text-primary">2 OF 3</p>
-          <h2 id="restore-shares-title" className="mt-1 font-serif text-3xl tracking-tight">
+          <h2 id="restore-shares-title" className="mt-2 text-4xl font-medium tracking-tight">
             Restore from shares
           </h2>
         </div>
@@ -316,11 +315,7 @@ function RestoreBackup({
           Close
         </Button>
       </div>
-      <p className="mt-3 max-w-3xl text-sm leading-relaxed text-muted-foreground">
-        Paste any two shares, or scan a QR image of a share. ShorProof rebuilds the AES key from those two shares,
-        decrypts the identity, and checks that the fingerprint matches the one written on the shares. One share cannot
-        do that. Any single share reveals nothing about the key.
-      </p>
+      <p className="mt-3 max-w-xl text-sm text-muted-foreground">Paste or scan any two shares. One share is not enough.</p>
       <div className="mt-5 grid gap-4 lg:grid-cols-2">
         {([0, 1] as const).map((index) => {
           const preview = previewShare(slots[index])
@@ -366,10 +361,7 @@ function RestoreBackup({
       {restored ? (
         <div className="mt-5 rounded-2xl border border-emerald-300/30 bg-emerald-300/10 p-4" aria-live="polite">
           <p className="font-mono text-[11px] tracking-[0.18em] text-emerald-200">FINGERPRINT MATCHES</p>
-          <p className="mt-2 text-sm">
-            Both shares name this fingerprint, and the decrypted identity matches it. Load it only if this is the grid
-            you expected.
-          </p>
+          <p className="mt-2 text-sm">The decrypted identity matches both shares.</p>
           <div className="mt-3">
             <Fingerprint identity={restored.public} size="sm" />
           </div>

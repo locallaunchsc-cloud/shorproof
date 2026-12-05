@@ -80,119 +80,78 @@ export function Bounty() {
   const sealedFor = inspection ? visualFromDigest(inspection.recipientFingerprint) : null
 
   return (
-    <div className="mx-auto flex max-w-6xl flex-col gap-8 px-4 py-12">
-      <div className="max-w-3xl">
-        <p className="font-mono text-[11px] tracking-[0.2em] text-primary">PUBLIC CHALLENGE</p>
-        <h1 className="mt-3 font-serif text-5xl tracking-tight sm:text-7xl">Crack this.</h1>
-        <p className="mt-5 text-lg leading-relaxed text-muted-foreground">
-          This message is sealed with the same post-quantum standards the US government just published. It is designed
-          to resist quantum attacks. Decrypt it and claim the prize.
-        </p>
+    <div className="mx-auto flex max-w-2xl flex-col px-5 pt-16 pb-28">
+      <p className="text-[11px] tracking-[0.22em] text-primary">PUBLIC CHALLENGE</p>
+      <h1 className="mt-4 text-5xl font-medium tracking-tight sm:text-6xl">Crack this.</h1>
+      <p className="mt-4 text-base text-muted-foreground">A sealed note. The private key is not on this page.</p>
+
+      <p className="mt-12 text-[11px] tracking-[0.22em] text-muted-foreground">PRIZE</p>
+      <p className="mt-2 text-4xl font-medium tracking-tight text-primary sm:text-5xl">{BOUNTY.prizeLabel}</p>
+      <p className="mt-3 text-sm text-muted-foreground">{BOUNTY.claimInstructions}</p>
+
+      <div className="mt-12">
+        <p className="text-sm text-muted-foreground">Sealed for</p>
+        <div className="mt-4">
+          <Fingerprint identity={recipient} />
+        </div>
+        <p className="mt-3 break-all font-mono text-[11px] text-muted-foreground">{recipientFace.hex}</p>
       </div>
 
-      <section className="rounded-3xl bg-primary px-6 py-8 text-primary-foreground sm:px-10">
-        <p className="font-mono text-[11px] tracking-[0.18em] opacity-70">PRIZE</p>
-        <p className="mt-2 font-serif text-5xl tracking-tight sm:text-6xl">{BOUNTY.prizeLabel}</p>
-        <p className="mt-4 max-w-2xl text-sm leading-relaxed opacity-80">{BOUNTY.claimInstructions}</p>
-      </section>
-
-      <section className="grid gap-4 lg:grid-cols-2">
-        <article className="rounded-2xl bg-card p-5 ring-1 ring-foreground/10">
-          <p className="font-mono text-[11px] tracking-[0.16em] text-muted-foreground">THE LOCK</p>
-          <h2 className="mt-2 font-serif text-3xl tracking-tight">Sealed for</h2>
-          <div className="mt-4">
-            <Fingerprint identity={recipient} />
-          </div>
-          <p className="mt-4 break-all font-mono text-[11px] text-muted-foreground">{recipientFace.hex}</p>
-        </article>
-        <article className="rounded-2xl bg-card p-5 ring-1 ring-foreground/10">
-          <p className="font-mono text-[11px] tracking-[0.16em] text-muted-foreground">THE SIGNATURE</p>
-          <h2 className="mt-2 font-serif text-3xl tracking-tight">
-            {inspection ? (inspection.signatureValid ? 'Checks out' : 'Failed') : 'Checking…'}
-          </h2>
-          {inspectError ? (
-            <p role="alert" className="mt-3 text-sm text-destructive">
-              {inspectError}
-            </p>
-          ) : null}
-          {senderFace && sealedFor ? (
-            <div className="mt-4 flex flex-col gap-4">
-              <div
-                className={
-                  inspection?.signatureValid
-                    ? 'rounded-xl border border-emerald-300/30 bg-emerald-300/10 p-4'
-                    : 'rounded-xl border border-white/10 p-4'
-                }
-              >
-                <p className="font-mono text-[11px] tracking-[0.16em] text-emerald-200">
-                  {inspection?.signatureValid ? 'SIGNATURE VERIFIED' : 'SIGNATURE NOT VERIFIED'}
-                </p>
-                <p className="mt-2 text-sm">Sent by</p>
-                <div className="mt-3">
-                  <FingerprintFace face={senderFace} size="sm" />
-                </div>
-              </div>
-              <p className="text-sm text-muted-foreground">
-                Sealed for <span className="font-mono text-foreground">{sealedFor.code}</span>. That code matches the
-                lock on the left. The private key for it is not in this page, not on a server, and not in the git
-                history.
-              </p>
-            </div>
-          ) : (
-            <p className="mt-3 text-sm text-muted-foreground">Verifying the SLH-DSA signature…</p>
-          )}
-        </article>
-      </section>
-
-      <section className="rounded-2xl border border-white/10 p-5">
-        <h2 className="font-serif text-3xl tracking-tight">What you are looking at</h2>
-        <div className="mt-4 grid gap-3 sm:grid-cols-3">
-          <Stat label="Envelope" value={`${publicChallenge.bytes.envelope.toLocaleString('en-US')} B`} />
-          <Stat label="SLH-DSA signature" value={`${publicChallenge.bytes.signature.toLocaleString('en-US')} B`} />
-          <Stat label="ML-KEM ciphertext" value={`${publicChallenge.bytes.kemCiphertext.toLocaleString('en-US')} B`} />
-        </div>
-        <ul className="mt-5 flex flex-wrap gap-2">
-          {Object.values(publicChallenge.algorithms).map((name) => (
-            <li key={name} className="rounded-full border border-white/10 px-3 py-1 font-mono text-[11px]">
-              {name}
-            </li>
-          ))}
-        </ul>
-        <p className="mt-5 max-w-3xl text-sm leading-relaxed text-muted-foreground">
-          The plaintext contains a claim code that is not published. Opening the seal means recovering that sentence
-          without the recipient private key. The same hybrid is used for ordinary notes: ML-KEM-768 and X25519 shared
-          secrets are both fed into HKDF-SHA256, and that key encrypts the body with AES-256-GCM. The signature is
-          SLH-DSA-SHA2-128f over the transcript.
-        </p>
-        <p className="mt-3 break-all font-mono text-[11px] text-muted-foreground">
-          {publicChallenge.envelope.slice(0, 96)}…
-        </p>
-        <div className="mt-5 flex flex-col gap-2 sm:flex-row">
-          <Button type="button" onClick={() => void copyLink()}>
-            {copied ? 'Copied' : 'Copy challenge link'}
-          </Button>
-          <Button type="button" variant="outline" onClick={tryOpen}>
-            Try with the keys on this device
-          </Button>
-          <Button variant="ghost" asChild>
-            <Link to="/app">Open the app</Link>
-          </Button>
-        </div>
-        {attempt ? (
-          <p role="alert" className="mt-4 text-sm text-foreground">
-            {attempt}
+      <div className="mt-12 border-t border-white/10 pt-10">
+        {inspectError ? (
+          <p role="alert" className="text-sm text-destructive">
+            {inspectError}
           </p>
         ) : null}
-      </section>
+        {senderFace && sealedFor ? (
+          <>
+            <p className={`text-[11px] tracking-[0.22em] ${inspection?.signatureValid ? 'text-primary' : 'text-destructive'}`}>
+              {inspection?.signatureValid ? 'VERIFIED' : 'NOT VERIFIED'}
+            </p>
+            <h2 className="mt-3 text-3xl font-medium tracking-tight">
+              {inspection?.signatureValid ? 'Signature checks out.' : 'Signature failed.'}
+            </h2>
+            <p className="mt-2 text-sm text-muted-foreground">Sent by this fingerprint. Sealed for {sealedFor.code}.</p>
+            <div className="mt-6">
+              <FingerprintFace face={senderFace} size="sm" />
+            </div>
+          </>
+        ) : (
+          <p className="text-sm text-muted-foreground">Checking the signature…</p>
+        )}
+      </div>
+
+      <dl className="mt-12 grid grid-cols-3 gap-4 border-t border-white/10 pt-8 text-sm">
+        <Stat label="Envelope" value={`${publicChallenge.bytes.envelope.toLocaleString('en-US')} B`} />
+        <Stat label="Signature" value={`${publicChallenge.bytes.signature.toLocaleString('en-US')} B`} />
+        <Stat label="ML-KEM" value={`${publicChallenge.bytes.kemCiphertext.toLocaleString('en-US')} B`} />
+      </dl>
+      <p className="mt-6 text-sm text-muted-foreground">The claim code is inside the ciphertext. It is not published.</p>
+      <div className="mt-8 flex flex-col gap-2 sm:flex-row">
+        <Button type="button" className="h-11 px-5" onClick={() => void copyLink()}>
+          {copied ? 'Copied' : 'Copy challenge link'}
+        </Button>
+        <Button type="button" variant="outline" className="h-11 px-5" onClick={tryOpen}>
+          Try with this device
+        </Button>
+        <Button variant="ghost" className="h-11" asChild>
+          <Link to="/app">Open the app</Link>
+        </Button>
+      </div>
+      {attempt ? (
+        <p role="alert" className="mt-4 text-sm">
+          {attempt}
+        </p>
+      ) : null}
     </div>
   )
 }
 
 function Stat({ label, value }: { label: string; value: string }) {
   return (
-    <div className="rounded-xl bg-card px-4 py-3 ring-1 ring-foreground/10">
-      <p className="text-xs text-muted-foreground">{label}</p>
-      <p className="mt-1 font-mono text-lg">{value}</p>
+    <div>
+      <dt className="text-xs text-muted-foreground">{label}</dt>
+      <dd className="mt-1 font-mono text-sm">{value}</dd>
     </div>
   )
 }

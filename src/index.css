@@ -1,13 +1,12 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
-@import "@fontsource-variable/geist";
 
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
     --font-heading: var(--font-sans);
-    --font-sans: "Geist Variable", sans-serif;
+    --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Inter Variable", "Inter", sans-serif;
     --font-serif: "Instrument Serif", Georgia, "Times New Roman", serif;
     --font-mono: "IBM Plex Mono", ui-monospace, monospace;
     --color-sidebar-ring: var(--sidebar-ring);
@@ -52,9 +51,9 @@
 
 :root,
 .dark {
-    --background: oklch(0.16 0.008 85);
-    --foreground: oklch(0.96 0.015 95);
-    --card: oklch(0.21 0.012 80);
+    --background: oklch(0.145 0.006 90);
+    --foreground: oklch(0.97 0.01 95);
+    --card: oklch(0.185 0.008 90);
     --card-foreground: oklch(0.96 0.015 95);
     --popover: oklch(0.22 0.012 80);
     --popover-foreground: oklch(0.96 0.015 95);
@@ -92,12 +91,8 @@
     @apply border-border outline-ring/50;
   }
   body {
-    @apply bg-background text-foreground;
-    background-image:
-      radial-gradient(ellipse 90% 55% at 50% -15%, oklch(0.92 0.17 118 / 0.16), transparent 55%),
-      linear-gradient(to right, oklch(1 0 0 / 0.035) 1px, transparent 1px),
-      linear-gradient(to bottom, oklch(1 0 0 / 0.035) 1px, transparent 1px);
-    background-size: auto, 64px 64px, 64px 64px;
+    @apply bg-background text-foreground antialiased;
+    background-image: radial-gradient(ellipse 80% 40% at 50% -10%, oklch(0.92 0.17 118 / 0.09), transparent 60%);
     background-attachment: fixed;
     min-height: 100%;
   }
@@ -109,6 +104,32 @@
 ::selection {
   background: oklch(0.92 0.17 118);
   color: oklch(0.2 0.04 120);
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.step-in {
+  animation: rise 0.45s ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
 
 @media print {
