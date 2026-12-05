@@ -85,8 +85,8 @@ export function Bounty() {
         <p className="font-mono text-[11px] tracking-[0.2em] text-primary">PUBLIC CHALLENGE</p>
         <h1 className="mt-3 font-serif text-5xl tracking-tight sm:text-7xl">Crack this.</h1>
         <p className="mt-5 text-lg leading-relaxed text-muted-foreground">
-          This message is locked with the same post-quantum math the US government just standardized. Decrypt it and
-          claim the prize.
+          This message is sealed with the same post-quantum standards the US government just published. It is designed
+          to resist quantum attacks. Decrypt it and claim the prize.
         </p>
       </div>
 

@@ -18,7 +18,7 @@ export function downloadText(filename: string, contents: string, type = 'applica
 }
 
 const TWEET_HOOK =
-  'Sealed a message with ShorProof. ML-KEM-768, X25519, and SLH-DSA — NIST post-quantum, in the browser. A quantum computer does not get to read this.'
+  'Sealed a message with ShorProof. ML-KEM-768, X25519, and SLH-DSA — built on the new NIST post-quantum standards, designed to resist quantum attacks.'
 
 export function tweetIntent(link: string): { href: string; linkFits: boolean } {
   const withLink = `${TWEET_HOOK}\n\n${link}`

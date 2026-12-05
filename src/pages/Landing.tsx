@@ -31,7 +31,7 @@ const PILLS = ['ML-KEM-768', 'X25519', 'HKDF-SHA256', 'AES-256-GCM', 'SLH-DSA-SH
 
 export function Landing() {
   useEffect(() => {
-    document.title = "ShorProof — messages quantum computers can't read"
+    document.title = 'ShorProof — notes designed to resist quantum attacks'
   }, [])
 
   return (
@@ -40,12 +40,12 @@ export function Landing() {
         <div>
           <p className="font-mono text-[11px] tracking-[0.22em] text-primary">FIPS 203 · FIPS 205 · IN THIS BROWSER</p>
           <h1 className="mt-4 max-w-xl font-serif text-5xl leading-[0.92] tracking-tight text-balance sm:text-7xl">
-            Messages that even <em className="text-primary italic">quantum computers</em> can't read.
+            Messages designed to resist <em className="text-primary italic">quantum attacks</em>.
           </h1>
           <p className="mt-6 max-w-xl text-base leading-relaxed text-muted-foreground sm:text-lg">
-            Shor's algorithm will break the RSA and elliptic-curve locks on today's mail. ShorProof seals a note
-            with the post-quantum standards NIST published, adds a classical X25519 lock, and puts the ciphertext
-            in a link. No account. No server.
+            Built on the new NIST post-quantum standards. Shor's algorithm will break the RSA and elliptic-curve
+            locks on today's mail. ShorProof seals a note with ML-KEM-768 and SLH-DSA, adds a classical X25519 lock,
+            and puts the ciphertext in a link. No account. No server.
           </p>
           <div className="mt-8 flex flex-col gap-3 sm:flex-row">
             <Button className="h-12 px-5 text-base" asChild>
@@ -101,7 +101,8 @@ export function Landing() {
               those old recordings open.
             </p>
             <p>
-              Post-quantum locks are built so that recording today does not pay off later. ShorProof encapsulates each
+              Post-quantum locks are designed to resist that kind of attack, so a recording made today is not automatically
+              readable later. ShorProof encapsulates each
               note with ML-KEM-768, FIPS 203, and signs it with SLH-DSA, FIPS 205. The name is a nod to Peter Shor. The
               math is the math NIST already standardized.
             </p>
@@ -143,10 +144,10 @@ export function Landing() {
             <h2 className="mt-3 font-serif text-4xl tracking-tight sm:text-5xl">Two shared secrets. One AES key.</h2>
             <p className="mt-4 leading-relaxed text-muted-foreground">
               ML-KEM-768 produces a shared secret. An ephemeral X25519 exchange produces another. HKDF-SHA256 mixes
-              both into the AES-256-GCM key that hides the note. Someone who learns only one of those secrets still
-              does not get the message, assuming HKDF behaves as a PRF and the other secret stays unguessable.
-              X25519 is there so a surprise in ML-KEM is not enough on its own. A quantum computer that breaks X25519
-              still has to break ML-KEM.
+              both into the AES-256-GCM key that hides the note. The design goal is that learning only one of those
+              secrets is not enough to recover the message, assuming HKDF behaves as a PRF and the other secret stays
+              unguessable. X25519 is included so a surprise in ML-KEM is not the only line of defense. A quantum attack
+              on X25519 would still leave ML-KEM in place.
             </p>
           </div>
           <ol className="flex flex-col gap-3 font-mono text-sm">

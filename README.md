@@ -1,8 +1,8 @@
 # ShorProof
 
-Messages that even quantum computers can't read.
+Notes designed to resist quantum attacks.
 
-ShorProof seals a note in the browser with the post-quantum standards NIST published, then puts the ciphertext in a link. There is no account and no server. The name is a nod to Peter Shor's algorithm, which breaks the RSA and elliptic-curve locks on today's mail. The math in this app is not new. It is ML-KEM-768 and SLH-DSA, with an X25519 hybrid so one break is not enough.
+ShorProof is built on the new NIST post-quantum standards. It seals a note in the browser and puts the ciphertext in a link. There is no account and no server. The name is a nod to Peter Shor's algorithm, which breaks the RSA and elliptic-curve locks on today's mail. The math in this app is ML-KEM-768 and SLH-DSA, with an X25519 hybrid so the AES key is derived from both shared secrets.
 
 ![Landing page](docs/screenshots/landing.png)
 
@@ -45,7 +45,7 @@ Nothing here is a new cipher. `src/crypto/protocol.ts` calls four libraries and 
 | Encryption | AES-256-GCM, fresh 12-byte nonce, associated data over the sender, recipient fingerprint, KEM ciphertext, and nonce | NIST SP 800-38D |
 | Signature | SLH-DSA-SHA2-128f over the transcript, context `ShorProof-v1` | FIPS 205 |
 
-Both shared secrets go into HKDF. Someone who learns only one of them still does not get the AES key, assuming HKDF-SHA256 behaves as a PRF and the other secret stays unguessable. X25519 is not post-quantum. It is there so a surprise in ML-KEM does not, by itself, open the note. A quantum computer that breaks X25519 still has to break ML-KEM.
+Both shared secrets go into HKDF. The design goal is that learning only one of them is not enough to recover the AES key, assuming HKDF-SHA256 behaves as a PRF and the other secret stays unguessable. X25519 is not post-quantum. It is included so a surprise in ML-KEM is not the only line of defense. A quantum attack on X25519 would still leave ML-KEM in place.
 
 The combiner is concatenation into HKDF.
 
@@ -64,7 +64,7 @@ Libraries, pinned in `package.json`:
 
 ## Harvest now, decrypt later
 
-Someone can record ciphertext today and wait. When a cryptographically relevant quantum computer exists, Shor's algorithm recovers private keys for RSA and elliptic curves, and the old recordings open. Post-quantum encapsulation is built so that recording today does not pay off later. ShorProof uses that encapsulation for the note itself, and a hash-based signature so the recipient can see who sent it.
+Someone can record ciphertext today and wait. When a cryptographically relevant quantum computer exists, Shor's algorithm recovers private keys for RSA and elliptic curves, and the old recordings open. Post-quantum encapsulation is designed to resist that attack, so a recording made today is not automatically readable later. ShorProof uses that encapsulation for the note itself, and a hash-based signature so the recipient can see who sent it.
 
 The landing page draws key and ciphertext sizes on a log scale next to RSA-2048, P-256, and Ed25519. The classical objects are smaller. Shor's algorithm breaks them. The SLH-DSA public key is 32 bytes. The signature is the bulky part.
 
