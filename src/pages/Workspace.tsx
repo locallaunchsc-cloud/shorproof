@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Fingerprint, FingerprintFace } from '@/components/Fingerprint.tsx'
+import { MessageText } from '@/components/MessageText.tsx'
 import { IdentityCard } from '@/components/IdentityCard.tsx'
 import { Button } from '@/components/ui/button.tsx'
 import { Label } from '@/components/ui/label.tsx'
@@ -311,7 +312,7 @@ function ReadResult({ state }: { state: ReadState }) {
             </p>
           ) : null}
           <p className="font-mono text-[11px] tracking-[0.18em] text-muted-foreground">PLAINTEXT</p>
-          <p className="mt-3 font-serif text-3xl leading-tight tracking-tight whitespace-pre-wrap">{state.opened.plaintext}</p>
+          <MessageText text={state.opened.plaintext} />
         </article>
       ) : null}
       {state.openError ? (

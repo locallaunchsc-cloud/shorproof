@@ -39,6 +39,7 @@ export const SIGNATURE_NAME = 'SLH-DSA-SHA2-128f'
 export const KEM_NAME = 'ML-KEM-768'
 
 const CONTEXT = utf8ToBytes('ShorProof-v1')
+export const SIGNING_CONTEXT = CONTEXT
 const HKDF_INFO = utf8ToBytes('ShorProof-v1|ML-KEM-768|X25519|HKDF-SHA256|AES-256-GCM')
 const SALT_LABEL = utf8ToBytes('ShorProof-v1-hkdf-salt')
 const AAD_LABEL = utf8ToBytes('ShorProof-v1-aad')
@@ -388,6 +389,11 @@ export function inspect(envelope: Uint8Array): EnvelopeInspection {
   }
 }
 
+/** Public transcript bytes covered by the SLH-DSA signature. No secret material. */
+export function transcriptOf(envelope: Uint8Array): Uint8Array {
+  return transcriptBytes(unpackEnvelope(envelope))
+}
+
 export const ENVELOPE_HEADER_BYTES = HEADER_LEN
 export const PUBLIC_BUNDLE_BYTES = PUB_LEN
 export const SIGNATURE_BYTES = SIG
@@ -396,6 +402,7 @@ export const MAX_PLAINTEXT_BYTES = MAX_PLAINTEXT
 
 /** Byte offsets inside a version-1 envelope. Ciphertext runs from `ciphertext` to the end. */
 export const OFFSETS = {
+  version: 4,
   senderEk: 5,
   senderX: 5 + EK,
   senderVk: 5 + EK + X25519_LEN,

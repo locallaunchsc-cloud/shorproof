@@ -126,7 +126,8 @@ Vitest covers the two-identity round trip, a second seal of the same text, the w
 ## Honest limits
 
 - This is an unaudited hobby project. The noble libraries implement the primitives. The way this app wires them has not been reviewed.
-- `localStorage` is not a vault. A malicious script on this origin can read the keys. There is no recovery service.
+- `localStorage` is not a vault. A malicious script on this origin can read the keys. The export file is not encrypted. There is no recovery service.
+- Deployed pages send a Content-Security-Policy, `nosniff`, `no-referrer`, and frame blocking. The dev server also refuses to serve `challenge-secret.json`.
 - The app will sign whatever public key you paste. The fingerprint is how you know it is the right person.
 - The signature is public and transferable. Anyone with the link can check who signed, and can forward that proof.
 - SLH-DSA-SHA2-128f signatures make links tens of kilobytes. Browsers will open them. A social post will not hold them.
